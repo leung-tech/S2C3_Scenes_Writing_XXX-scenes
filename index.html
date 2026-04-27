@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>景物描寫：＿＿＿＿的風景</title>
+    <style>
+        /* ================= 基礎視覺設定 ================= */
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', "Microsoft JhengHei", "PingFang SC", "Heiti TC", sans-serif;
+            background-color: #F0FDFA; /* 清新的薄荷綠背景，象徵大自然與風景 */
+            color: #134E4A;
+            line-height: 1.8;
+            font-size: 18px;
+            margin: 0;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+        h1 { 
+            text-align: center; 
+            color: #0F766E; 
+            font-size: 2.2em; 
+            margin-bottom: 30px;
+            font-weight: 800;
+        }
+        .title-badge {
+            background: #CCFBF1;
+            color: #0F766E;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 40px;
+            border: 2px dashed #5EEAD4;
+        }
+        .title-badge h2 { margin: 0; font-size: 1.5em; line-height: 1.5; }
+        
+        /* 統一的步驟卡片風格 */
+        .step-box { margin-bottom: 40px; padding: 30px; border-radius: 20px; position: relative; }
+        .step-box h2 {
+            margin-top: 0; font-size: 1.6em; display: flex; align-items: center; gap: 12px;
+            border-bottom: 3px solid rgba(0,0,0,0.1); padding-bottom: 15px; margin-bottom: 20px;
+        }
+        
+        /* ================= 步驟一：配對遊戲 ================= */
+        .step-game { background-color: #F0FDF4; border: 3px solid #86EFAC; }
+        .step-game h2 { color: #15803D; border-bottom-color: #86EFAC; }
+        
+        .game-container { display: flex; flex-direction: column; gap: 20px; background: rgba(255,255,255,0.6); padding: 25px; border-radius: 16px; }
+        .words-pool { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+        
+        .word-btn { 
+            background: #FFFFFF; border: 3px solid #22C55E; color: #15803D;
+            padding: 12px 25px; border-radius: 30px; 
+            font-size: 1.1em; font-weight: bold; cursor: pointer; 
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 5px 0 #22C55E; transform: translateY(-2px);
+        }
+        .word-btn:hover { transform: translateY(-4px); box-shadow: 0 7px 0 #22C55E; }
+        .word-btn:active, .word-btn.selected { 
+            transform: translateY(3px); box-shadow: 0 0px 0 #15803D; 
+            background: #15803D; color: white; border-color: #15803D; 
+        }
+        .word-btn.used { background: #EEEEEE; border-color: #E0E0E0; color: #9E9E9E; box-shadow: none; transform: translateY(3px); pointer-events: none; }
+        
+        .match-row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; font-size: 1.15em; font-weight: bold; color: #166534; }
+        .match-target { 
+            width: 250px; height: 50px; border: 3px dashed #BDBDBD; border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; cursor: pointer; background: #FAFAFA;
+            font-weight: bold; color: #9E9E9E; transition: 0.3s;
+        }
+        .match-target:hover { background: #F5F5F5; border-color: #9E9E9E; }
+        .match-target.filled { border: 3px solid #22C55E; background: #DCFCE7; color: #15803D; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+
+        .game-feedback { font-weight: bold; margin-left: 10px; display: inline-block; opacity: 0; transition: opacity 0.3s; }
+        .game-fb-correct { color: #16A34A; opacity: 1; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .game-fb-wrong { color: #EF4444; opacity: 1; animation: shake 0.4s; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        /* ================= 步驟二：填充題 ================= */
+        .step-cloze { background-color: #EFF6FF; border: 3px solid #93C5FD; }
+        .step-cloze h2 { color: #1D4ED8; border-bottom-color: #93C5FD; }
+        
+        .cloze-box { background: rgba(255,255,255,0.7); padding: 30px; border-radius: 16px; font-size: 1.25em; line-height: 2.2; color: #1E3A8A; }
+        .cloze-box select { 
+            font-size: 0.95em; padding: 5px 15px; border-radius: 20px; border: 2px solid #3B82F6; 
+            background: #FFFFFF; color: #1D4ED8; font-family: inherit; font-weight: bold; 
+            cursor: pointer; appearance: none; text-align: center;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231D4ED8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 12px auto;
+            padding-right: 35px; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.2); transition: all 0.3s;
+        }
+        .cloze-box select:focus { outline: none; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+        .cloze-correct { background-color: #DBEAFE !important; border-color: #3B82F6 !important; color: #1D4ED8 !important; }
+        .cloze-wrong { background-color: #FEE2E2 !important; border-color: #EF4444 !important; color: #B91C1C !important; }
+        .cloze-feedback-icon { margin: 0 8px; font-weight: bold; font-size: 1.1em; display: inline-block; }
+
+        /* ================= 步驟三：寫作鷹架 ================= */
+        .step-outline { background-color: #FFFBEB; border: 3px solid #FCD34D; }
+        .step-outline h2 { color: #B45309; border-bottom-color: #FCD34D; }
+        
+        .hamburger-part { background: #FFFFFF; padding: 25px; margin-bottom: 20px; border-radius: 16px; border-left: 10px solid; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .part-intro { border-left-color: #FBBF24; } 
+        .part-dev1 { border-left-color: #34D399; }  
+        .part-dev2 { border-left-color: #38BDF8; }  
+        .part-outro { border-left-color: #F472B6; }   
+        
+        .hamburger-part h3 { margin-top: 0; color: #4A4A4A; font-size: 1.3em; margin-bottom: 15px; }
+        .scaffold-sentence { font-size: 1.25em; line-height: 2.4; color: #4B5563; }
+        
+        .scaffold-sentence input[type="text"], .scaffold-sentence select {
+            font-size: 0.95em; padding: 4px 12px; border: none; border-bottom: 3px solid #FCD34D; 
+            border-radius: 6px 6px 0 0; background-color: #FFFBEB; color: #B45309;
+            font-family: inherit; font-weight: bold; transition: 0.3s; margin: 0 5px; text-align: center;
+        }
+        .scaffold-sentence input[type="text"]:focus, .scaffold-sentence select:focus { outline: none; border-bottom-color: #D97706; background-color: #FEF3C7; }
+        .scaffold-sentence input::placeholder { color: #FCD34D; font-weight: normal; font-size: 0.9em; }
+        .wide-input { width: 85%; text-align: left !important; margin-top: 10px !important; }
+
+        /* ================= 步驟四：語音區 ================= */
+        .step-voice { background-color: #FDF4FF; border: 3px solid #D8B4FE; margin-bottom: 0; }
+        .step-voice h2 { color: #7E22CE; border-bottom-color: #D8B4FE; }
+        
+        .script-box {
+            background: #FFFFFF; border: 3px solid #C084FC; padding: 25px; border-radius: 16px;
+            margin-bottom: 25px; font-size: 1.4em; line-height: 1.9; display: none; color: #6B21A8;
+            box-shadow: 0 6px 15px rgba(192, 132, 252, 0.15);
+        }
+        .script-box strong { color: #9333EA; display: block; margin-bottom: 10px; font-size: 1.1em;}
+
+        .student-info-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; 
+            margin-bottom: 25px; margin-top: 20px; background: #FFFFFF; padding: 20px;
+            border-radius: 16px; border: 2px dashed #D8B4FE;
+        }
+        .student-info-grid label { font-size: 1.1em; color: #7E22CE; margin-bottom: 8px; display: block; }
+        .student-info-grid input { 
+            width: 100%; padding: 12px 15px; border: 2px solid #E5E7EB; border-radius: 10px; 
+            font-size: 1.1em; box-sizing: border-box; background-color: #F9FAFB; transition: 0.3s;
+        }
+        .student-info-grid input:focus { border-color: #A855F7; background-color: #fff; outline: none; box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.1); }
+
+        .final-essay-label { font-size: 1.3em; font-weight: bold; color: #7E22CE; margin-bottom: 10px; display: block; }
+        textarea {
+            width: 100%; padding: 20px; font-size: 1.3em; border: 3px solid #D8B4FE; border-radius: 16px;
+            box-sizing: border-box; font-family: inherit; resize: vertical; background: #fff; line-height: 1.8; transition: 0.3s;
+        }
+        textarea:focus { outline: none; border-color: #A855F7; box-shadow: 0 0 0 5px rgba(168, 85, 247, 0.1); }
+
+        /* 大按鈕設計 */
+        .btn { color: white; border: none; padding: 18px 25px; font-size: 1.3em; border-radius: 16px; cursor: pointer; font-weight: bold; transition: all 0.2s; display: block; width: 100%; text-align: center; }
+        .btn-generate { background-color: #F59E0B; box-shadow: 0 6px 0 #D97706; margin-bottom: 20px; }
+        .btn-generate:hover { transform: translateY(2px); box-shadow: 0 4px 0 #D97706; background-color: #FBBF24; }
+        .btn-generate:active { transform: translateY(6px); box-shadow: 0 0px 0 #D97706; }
+        .btn-submit { background-color: #8B5CF6; box-shadow: 0 6px 0 #6D28D9; margin-top: 25px; font-size: 1.5em;}
+        .btn-submit:hover { transform: translateY(2px); box-shadow: 0 4px 0 #6D28D9; background-color: #A855F7; }
+        .btn-submit:active { transform: translateY(6px); box-shadow: 0 0px 0 #6D28D9; }
+        .btn-submit:disabled { background-color: #9CA3AF; box-shadow: none; transform: translateY(6px); cursor: not-allowed; }
+
+        /* 提交成功彈出視窗 (Modal) */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: #FFFFFF; padding: 40px; border-radius: 24px; text-align: center; max-width: 450px; width: 90%; 
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 15px 30px rgba(0,0,0,0.2); border: 5px solid #8B5CF6;
+        }
+        .modal-content h2 { color: #8B5CF6; font-size: 2.5em; margin: 0 0 15px 0; }
+        .modal-content p { font-size: 1.3em; color: #4B5563; margin-bottom: 25px; }
+        
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @media (max-width: 600px) {
+            body { padding: 15px 10px; }
+            .container { padding: 20px; border-radius: 16px; }
+            .scaffold-sentence input[type="text"], .scaffold-sentence select { width: 90%; margin: 10px 0; display: block; text-align: left; }
+            .wide-input { width: 90% !important; }
+            .match-row { flex-direction: column; align-items: flex-start; gap: 5px; background: #fff; padding: 15px; border-radius: 12px; }
+            .match-target { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 中二級：景物描寫</h1>
+    <div class="title-badge">
+        <h2>💡 題目：＿＿＿＿的風景<br>（多感官描寫 ＋ 定點/步移法）</h2>
+    </div>
+
+    <!-- 步驟一：多感官配對遊戲 -->
+    <div class="step-box step-game">
+        <h2>🎮 暖身一：多感官描寫配對</h2>
+        <p style="font-size: 1.15em;">要寫好風景，必須調動我們的「五官」！<br>請點擊上方綠色的「感官積木」，配對下方最適合的描寫句子。</p>
+        
+        <div class="game-container">
+            <div class="words-pool" id="wordsPool">
+                <button class="word-btn" onclick="selectWord(this, '視覺描寫')">👁️ 視覺描寫 (看)</button>
+                <button class="word-btn" onclick="selectWord(this, '聽覺描寫')">👂 聽覺描寫 (聽)</button>
+                <button class="word-btn" onclick="selectWord(this, '觸覺描寫')">🖐️ 觸覺描寫 (碰)</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <div class="match-row">
+                    <span>💡 耳邊傳來隊友的呼喊，大叫著：「傳球！」 👉</span>
+                    <div class="match-target" onclick="placeWord(this, '聽覺描寫', 'fb-game1')" data-answer="聽覺描寫">點擊放入感官</div>
+                    <span id="fb-game1" class="game-feedback"></span>
+                </div>
+                <div class="match-row">
+                    <span>💡 走廊的空氣微涼，一陣秋風輕拂過臉頰... 👉</span>
+                    <div class="match-target" onclick="placeWord(this, '觸覺描寫', 'fb-game2')" data-answer="觸覺描寫">點擊放入感官</div>
+                    <span id="fb-game2" class="game-feedback"></span>
+                </div>
+                <div class="match-row">
+                    <span>💡 眼前是一片綠油油的草地和蔚藍的天空... 👉</span>
+                    <div class="match-target" onclick="placeWord(this, '視覺描寫', 'fb-game3')" data-answer="視覺描寫">點擊放入感官</div>
+                    <span id="fb-game3" class="game-feedback"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 步驟二：描寫視角填充題 -->
+    <div class="step-box step-cloze">
+        <h2>✏️ 暖身二：觀察角度填一填</h2>
+        <p style="font-size: 1.15em;">描寫景物時，我們的「視角」決定了文章的順序。請選擇正確的手法：</p>
+        
+        <div class="cloze-box">
+            (1) 如果我「坐在大樹下的石椅上，環顧四周的風景」，這是運用了
+            <select id="cloze1" onchange="checkCloze(this, '定點描寫法')">
+                <option value="">請選擇 🔽</option>
+                <option value="步移法">步移法</option>
+                <option value="定點描寫法">定點描寫法</option>
+            </select>
+            <span id="fb-cloze1" class="cloze-feedback-icon"></span>
+            。<br><br>
+            
+            (2) 如果我「一邊沿著走廊漫步，一邊把沿途看到的景物寫下來」，這是運用了
+            <select id="cloze2" onchange="checkCloze(this, '步移法')">
+                <option value="">請選擇 🔽</option>
+                <option value="步移法">步移法</option>
+                <option value="定點描寫法">定點描寫法</option>
+            </select>
+            <span id="fb-cloze2" class="cloze-feedback-icon"></span>
+            。<br><br>
+            
+            (3) 描寫「空氣中混雜著泥土的清新與青草的氣味」，這是運用了
+            <select id="cloze3" onchange="checkCloze(this, '嗅覺描寫')">
+                <option value="">請選擇 🔽</option>
+                <option value="嗅覺描寫">嗅覺描寫</option>
+                <option value="味覺描寫">味覺描寫</option>
+            </select>
+            <span id="fb-cloze3" class="cloze-feedback-icon"></span>
+            。
+        </div>
+    </div>
+
+    <!-- 步驟三：寫作鷹架 -->
+    <div class="step-box step-outline">
+        <h2>🎬 寫作框架：建構你的專屬風景</h2>
+        <p style="font-size: 1.15em;">請決定你要寫的地方（例如：學校的操場），然後運用不同感官把空格填滿！</p>
+        
+        <div class="hamburger-part part-intro">
+            <h3>📍 第一段：引入（交代觀察點）</h3>
+            <div class="scaffold-sentence">
+                今天，我來到了 <input type="text" id="q-place" placeholder="地點：例如學校的操場 / 附近的公園" style="width: 250px;">。<br>
+                我決定運用 
+                <select id="q-method">
+                    <option value="定點描寫法，靜靜地坐在長椅上">定點描寫法，靜靜地坐在長椅上</option>
+                    <option value="步移法，沿著小徑慢慢地散步">步移法，沿著小徑慢慢地散步</option>
+                </select>
+                ，來好好欣賞這裡的風景。
+            </div>
+        </div>
+
+        <div class="hamburger-part part-dev1">
+            <h3>👁️👂 第二段：視覺與聽覺描寫</h3>
+            <div class="scaffold-sentence">
+                首先映入眼簾的，是 <input type="text" id="q-sight" class="wide-input" placeholder="視覺：例如黑白相間的足球在綠茵場上飛馳 / 蔚藍的天空"><br>
+                閉上眼睛，我聽到 <input type="text" id="q-sound" class="wide-input" placeholder="聽覺：例如同學們熱血的歡呼聲和清脆的擊球聲">，整個地方充滿了活力。
+            </div>
+        </div>
+
+        <div class="hamburger-part part-dev2">
+            <h3>👃🖐️ 第三段：嗅覺與觸覺描寫</h3>
+            <div class="scaffold-sentence">
+                深吸一口氣，空氣中瀰漫著 <input type="text" id="q-smell" class="wide-input" placeholder="嗅覺：例如泥土的清新和青草的氣味"><br>
+                一陣風吹來，我感覺到 <input type="text" id="q-touch" class="wide-input" placeholder="觸覺：例如微涼的秋風輕拂過臉頰，讓人感到神清氣爽">。
+            </div>
+        </div>
+
+        <div class="hamburger-part part-outro">
+            <h3>💡 第四段：總結（抒發感受）</h3>
+            <div class="scaffold-sentence">
+                看著這片美麗的風景，我的心情感到 
+                <select id="q-feelings">
+                    <option value="無比的放鬆和愉悅">無比的放鬆和愉悅</option>
+                    <option value="充滿了青春的熱血與感動">充滿了青春的熱血與感動</option>
+                    <option value="十分平靜，忘卻了所有煩惱">十分平靜，忘卻了所有煩惱</option>
+                </select>
+                。<br>
+                這個地方對我來說，充滿了 <input type="text" id="q-meaning" class="wide-input" placeholder="對你的意義：例如美好的校園回憶 / 難忘的足跡">。
+            </div>
+        </div>
+    </div>
+
+    <!-- 步驟四：口述草稿與提交 -->
+    <div class="step-box step-voice">
+        <h2>🗣️ 最終步：口述草稿與提交</h2>
+        <p style="font-size: 1.15em;">太棒了！你的文章大綱已經填好了。請點擊下方的按鈕，我會幫你把它變成一篇完整的草稿！</p>
+        
+        <button class="btn btn-generate" onclick="generateScript()">✨ 一鍵生成我的專屬講稿 ✨</button>
+        
+        <!-- 自動生成的講稿區 -->
+        <div id="scriptBox" class="script-box">
+            <strong>👀 請看著這裡，然後按下平板的麥克風讀出來：</strong>
+            <span id="finalScriptText"></span>
+        </div>
+
+        <!-- 隱藏的 iframe：用來在背景接收提交結果，防止網頁跳轉 -->
+        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+        <!-- 表單：直接連結到你提供的同一支 Google Apps Script -->
+        <form id="essayForm" target="hidden_iframe" method="POST" action="https://script.google.com/macros/s/AKfycbxP8Jp1o85Hy4eqZplKvwEi6hDtS01HuBrXdAgkug60QrjIx4hucNUiL1Kj6lMwcUYK/exec">
+            
+            <div class="student-info-grid">
+                <div>
+                    <label for="studentClass">🏫 班別</label>
+                    <input type="text" id="studentClass" name="studentClass" required placeholder="例如：2A">
+                </div>
+                <div>
+                    <label for="studentNumber">🔢 學號</label>
+                    <input type="text" inputmode="numeric" id="studentNumber" name="studentNumber" required placeholder="例如：15">
+                </div>
+                <div>
+                    <label for="studentName">👤 姓名</label>
+                    <input type="text" id="studentName" name="studentName" required placeholder="例如：陳大文">
+                </div>
+            </div>
+            
+            <label for="finalEssay" class="final-essay-label">🎙️ 錄音語轉區 (請在此用語音輸入)：</label>
+            <textarea id="finalEssay" name="finalEssay" rows="8" required placeholder="請點擊這裏，打開麥克風，照著上面的紫色框框把文章讀出來吧！"></textarea>
+            
+            <!-- 隱藏欄位：欄位名稱(name)與之前完全一致，無縫銜接你的後台 -->
+            <input type="hidden" id="hiddenCloze" name="clozeAnswers">
+            <input type="hidden" id="hiddenOutline" name="outlineAnswers">
+            <!-- 專屬隱藏標題，會自動根據輸入的地點更新 -->
+            <input type="hidden" name="assignmentTitle" value="景物描寫《XXX的風景》">
+            
+            <button type="button" id="submitBtn" class="btn btn-submit" onclick="submitForm()">🚀 完成任務！提交文章</button>
+        </form>
+    </div>
+</div>
+
+<!-- 提交成功的彈出視窗 -->
+<div id="successModal" class="modal-overlay">
+    <div class="modal-content">
+        <h2>🎉 提交成功！</h2>
+        <p>老師已經收到你精彩的風景描寫了，你做得非常棒！👍</p>
+        <button class="btn btn-submit" style="margin-top: 0; background-color: #8B5CF6; box-shadow: 0 4px 0 #6D28D9;" onclick="closeModal()">太好了</button>
+    </div>
+</div>
+
+<script>
+    // ================= 步驟一：配對遊戲邏輯 =================
+    let selectedWordBtn = null;
+    let selectedWordValue = "";
+
+    function selectWord(btn, word) {
+        if(btn.classList.contains('used')) return;
+        document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedWordBtn = btn;
+        selectedWordValue = word;
+    }
+
+    function placeWord(targetBox, correctAnswer, fbId) {
+        const feedbackEl = document.getElementById(fbId);
+
+        if (!selectedWordValue) {
+            alert("💡 請先點擊上方的綠色「感官積木」喔！");
+            return;
+        }
+
+        if (selectedWordValue === correctAnswer) {
+            targetBox.innerText = selectedWordValue;
+            targetBox.classList.add('filled');
+            feedbackEl.className = "game-feedback game-fb-correct";
+            feedbackEl.innerHTML = "🎉 答對了！";
+            selectedWordBtn.classList.remove('selected');
+            selectedWordBtn.classList.add('used');
+            selectedWordBtn = null;
+            selectedWordValue = "";
+        } else {
+            feedbackEl.className = "game-feedback game-fb-wrong";
+            feedbackEl.innerHTML = "❌ 不太對喔，再想想！";
+            setTimeout(() => { if (feedbackEl.className.includes("game-fb-wrong")) feedbackEl.style.opacity = "0"; }, 2000);
+        }
+    }
+
+    // ================= 步驟二：填充題即時回饋 =================
+    function checkCloze(selectElement, correctAnswer) {
+        const feedbackIcon = document.getElementById('fb-' + selectElement.id);
+        selectElement.classList.remove('cloze-correct', 'cloze-wrong');
+        
+        if (selectElement.value === "") {
+            feedbackIcon.innerHTML = "";
+        } else if (selectElement.value === correctAnswer) {
+            selectElement.classList.add('cloze-correct');
+            feedbackIcon.innerHTML = "✅ 答對了！";
+            feedbackIcon.style.color = "#1D4ED8";
+        } else {
+            selectElement.classList.add('cloze-wrong');
+            feedbackIcon.innerHTML = "❌ 再試試看";
+            feedbackIcon.style.color = "#EF4444";
+        }
+    }
+
+    // ================= 輔助函數：獲取大綱填寫內容 =================
+    function getOutlineData() {
+        return {
+            place: document.getElementById('q-place').value,
+            method: document.getElementById('q-method').value,
+            sight: document.getElementById('q-sight').value,
+            sound: document.getElementById('q-sound').value,
+            smell: document.getElementById('q-smell').value,
+            touch: document.getElementById('q-touch').value,
+            feelings: document.getElementById('q-feelings').value,
+            meaning: document.getElementById('q-meaning').value
+        };
+    }
+
+    // ================= 步驟四：一鍵生成講稿邏輯 =================
+    function generateScript() {
+        const d = getOutlineData();
+        
+        // 預設提示字（灰字）
+        const place = d.place || "<span style='color:#9CA3AF;'>＿＿(地點)＿＿</span>";
+        const sight = d.sight || "<span style='color:#9CA3AF;'>＿＿(視覺描寫)＿＿</span>";
+        const sound = d.sound || "<span style='color:#9CA3AF;'>＿＿(聽覺描寫)＿＿</span>";
+        const smell = d.smell || "<span style='color:#9CA3AF;'>＿＿(嗅覺描寫)＿＿</span>";
+        const touch = d.touch || "<span style='color:#9CA3AF;'>＿＿(觸覺描寫)＿＿</span>";
+        const meaning = d.meaning || "<span style='color:#9CA3AF;'>＿＿(對你的意義)＿＿</span>";
+
+        const fullScript = `
+            今天，我來到了${place}。我決定運用${d.method}，來好好欣賞這裡的風景。<br><br>
+            首先映入眼簾的，是${sight}。閉上眼睛，我聽到${sound}，整個地方充滿了活力。<br><br>
+            深吸一口氣，空氣中瀰漫著${smell}。一陣風吹來，我感覺到${touch}。<br><br>
+            看著這片美麗的風景，我的心情感到${d.feelings}。這個地方對我來說，充滿了${meaning}。
+        `;
+
+        document.getElementById('finalScriptText').innerHTML = fullScript;
+        document.getElementById('scriptBox').style.display = "block";
+
+        setTimeout(() => { document.getElementById('scriptBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+    }
+
+    // ================= 提交表單邏輯 =================
+    window.isFormSubmitted = false; 
+    
+    document.getElementById('hidden_iframe').onload = function() {
+        if (window.isFormSubmitted) {
+            showSuccessModal();
+            window.isFormSubmitted = false; 
+        }
+    };
+
+    function submitForm() {
+        const stuClass = document.getElementById('studentClass').value;
+        const stuNum = document.getElementById('studentNumber').value;
+        const name = document.getElementById('studentName').value;
+        const essayContent = document.getElementById('finalEssay').value;
+        const submitBtn = document.getElementById('submitBtn');
+
+        if(!stuClass || !stuNum || !name) {
+            alert("💡 溫馨提示：請記得填寫你的班別、學號和姓名喔！");
+            if(!stuClass) document.getElementById('studentClass').focus();
+            else if(!stuNum) document.getElementById('studentNumber').focus();
+            else document.getElementById('studentName').focus();
+            return;
+        }
+        if(!essayContent) {
+            alert("💡 溫馨提示：錄音區還是空的，請看著上方的紫色框框，用語音把它讀出來吧！");
+            document.getElementById('finalEssay').focus();
+            return;
+        }
+
+        const cloze1 = document.getElementById('cloze1').value;
+        const cloze2 = document.getElementById('cloze2').value;
+        const cloze3 = document.getElementById('cloze3').value;
+        const compiledCloze = `(1) 視角: ${cloze1||'未填'} | (2) 視角: ${cloze2||'未填'} | (3) 感官: ${cloze3||'未填'}`;
+        document.getElementById('hiddenCloze').value = compiledCloze;
+
+        const d = getOutlineData();
+        const compiledOutline = `
+[引入] 地點: ${d.place}, 描寫手法: ${d.method}
+[視聽] 視覺: ${d.sight}, 聽覺: ${d.sound}
+[嗅觸] 嗅覺: ${d.smell}, 觸覺: ${d.touch}
+[總結] 感受: ${d.feelings}, 意義: ${d.meaning}
+        `.trim();
+        document.getElementById('hiddenOutline').value = compiledOutline;
+
+        // 動態更新功課標題 (例如：景物描寫《學校操場的風景》)
+        const dynamicPlace = d.place || "某地";
+        document.querySelector('input[name="assignmentTitle"]').value = `景物描寫《${dynamicPlace}的風景》`;
+
+        window.isFormSubmitted = true;
+        submitBtn.innerHTML = "⏳ 正在傳送給老師...";
+        submitBtn.disabled = true;
+        
+        document.getElementById('essayForm').submit();
+    }
+
+    function showSuccessModal() {
+        document.getElementById('successModal').style.display = "flex";
+        document.getElementById('submitBtn').innerHTML = "✅ 任務已完成";
+    }
+
+    function closeModal() {
+        document.getElementById('successModal').style.display = "none";
+    }
+</script>
+
+</body>
+</html>
